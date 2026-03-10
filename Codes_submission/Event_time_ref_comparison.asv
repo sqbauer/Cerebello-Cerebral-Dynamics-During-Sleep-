@@ -1,0 +1,44 @@
+clearvars -except data
+in_norm = 1;
+in_plot = 0;
+n_sec = 5;
+
+
+for i=1:length(data)
+    disp(num2str(i))
+    [emg, eeg, cb, hip, fs, ref_signal] = giveSleepSignalsCathrinPaper(data,i);
+
+    % Make signal clean by removing movement parts and
+    eegClean = makeSleepSignalClean(eeg,data(i).sleep_scores);
+    emgClean = makeSleepSignalClean(emg,data(i).sleep_scores);
+    cbClean = makeSleepSignalClean(cb,data(i).sleep_scores);
+    hipClean = makeSleepSignalClean(hip,data(i).sleep_scores);
+    refClean = makeSleepSignalClean(ref_signal,data(i).sleep_scores);
+    %
+    tv = createtimevector(eeg,fs);
+
+    SpindleOutput = ExtractSpindleEvents(eegClean,fs);
+    SpindleOutputNoRef = ExtractSpindleEvents(data(i).M1,fs);
+    Spindle_start_times = tv(SpindleOutput.idx_start);
+    Spindle_start_times_no_ref = tv(SpindleOutputNoRef.idx_start);
+
+    RippleOutput = ExtractRippleEvents(eegClean,fs,emgClean);
+    RippleOutputNoRef = ExtractRippleEvents(data(i).M1,fs,emgClean);
+
+
+
+    [psth_line_spindle_with_withour_ref(i,:),xvector] = PETH_plot(Spindle_start_times_no_ref,Spindle_start_times,n_sec,in_plot,in_norm);
+    
+   
+end
+
+%% plot individual eeg with/without ref
+figure
+
+hold on
+plot(data(i).M1)
+plot(eegClean)
+%%
+figure, plotmeanandstd(psth_line_with_withour_ref)
+
+
